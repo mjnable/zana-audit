@@ -3,6 +3,13 @@
 All Zana packages share one version number and are released together. A release that did
 not change this package is not listed.
 
+## 2.41.0 — unreleased
+
+### Added
+
+- `security.passkey_registered` and `security.passkey_removed` in the audit log (mj-zana/security 2.41, FE-87): the
+  user, and the passkey's id and name, which are not secrets.
+
 ## 2.25.0 — 2026-11-14
 
 ### Added

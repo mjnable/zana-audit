@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Zana\Audit;
 
+use Zana\Security\Event\PasskeyRegistered;
+use Zana\Security\Event\PasskeyRemoved;
 use Zana\Security\Event\PasswordResetRequested;
 use Zana\Security\Event\PasswordResetTokenUsed;
 use Zana\Security\Event\RecoveryCodeUsed;
@@ -47,6 +49,9 @@ final readonly class SecurityEventsRecorder
             $event instanceof TwoFactorEnabled, $event instanceof TwoFactorDisabled => [$event->userId, "user:{$event->userId}", null, []],
             $event instanceof TwoFactorFailed => [null, "user:{$event->userId}", $event->clientIp, ['reason' => $event->reason]],
             $event instanceof RecoveryCodeUsed => [$event->userId, "user:{$event->userId}", $event->clientIp, ['remaining' => $event->remaining]],
+            // 2.41: passkeys, by their id (public, never a secret)
+            $event instanceof PasskeyRegistered => [$event->userId, "user:{$event->userId}", null, ['passkey' => $event->credentialId, 'name' => $event->name]],
+            $event instanceof PasskeyRemoved => [$event->userId, "user:{$event->userId}", null, ['passkey' => $event->credentialId]],
             // 2.17: role assignments, by whoever was signed in
             $event instanceof RoleAssigned, $event instanceof RoleRevoked => [$event->byUserId, "user:{$event->userId}", null, ['role' => $event->role, 'scope' => $event->scope]],
             // 2.24: a form post refused by its spam rules, with why, never the text
